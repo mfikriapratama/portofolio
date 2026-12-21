@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/portfolio_data.dart';
+import '../pages/project_preview_page.dart';
 import '../theme/dashboard_theme.dart';
 import '../utils/web_link_helper.dart';
 import 'section_header.dart';
@@ -34,8 +35,8 @@ class ProjectsSection extends StatelessWidget {
             final columns = width >= 1020
                 ? (projects.length % 3 == 0 ? 3 : 2)
                 : width >= 760
-                    ? 2
-                    : 1;
+                ? 2
+                : 1;
             const spacing = 16.0;
 
             if (columns == 1) {
@@ -155,14 +156,178 @@ class _ProjectCardState extends State<_ProjectCard> {
   Widget build(BuildContext context) {
     final project = widget.project;
     final accent = _accentFor(project.kind);
+    final hasScreenshots = project.screenshots.isNotEmpty;
+
+    final cardContent = Padding(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(_iconFor(project.kind), size: 20, color: accent),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      project.category,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: accent,
+                      ),
+                    ),
+                    _ProjectStatusBadge(status: project.status),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            project.name,
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              color: DashboardColors.textPrimary,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            project.description,
+            style: const TextStyle(
+              fontSize: 13.5,
+              height: 1.55,
+              color: DashboardColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (final item in project.highlights)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        height: 1.45,
+                        color: DashboardColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (widget.stretchToEqualHeight) const Spacer(),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 7,
+            runSpacing: 7,
+            children: project.techBadges
+                .map(
+                  (badge) => Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: accent.withValues(alpha: 0.28)),
+                    ),
+                    child: Text(
+                      badge,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: accent,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          if ((project.clientLabel != null && project.clientUrl != null) ||
+              hasScreenshots) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (project.clientLabel != null && project.clientUrl != null)
+                  _ClientLinkChip(
+                    label: project.clientLabel!,
+                    url: project.clientUrl!,
+                    accent: accent,
+                  )
+                else
+                  const SizedBox.shrink(),
+                if (hasScreenshots)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Lihat Screenshot (${project.screenshots.length})',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _hovered ? accent : DashboardColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_outward_rounded,
+                        size: 14,
+                        color: _hovered ? accent : DashboardColors.textMuted,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
 
     return MouseRegion(
+      cursor: hasScreenshots
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         width: double.infinity,
-        padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: _hovered
               ? DashboardColors.surfaceElevated
@@ -174,137 +339,25 @@ class _ProjectCardState extends State<_ProjectCard> {
                 : DashboardColors.border,
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    _iconFor(project.kind),
-                    size: 20,
-                    color: accent,
-                  ),
+        child: hasScreenshots
+            ? Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProjectPreviewPage(
+                          project: project,
+                          accent: accent,
+                        ),
+                      ),
+                    );
+                  },
+                  child: cardContent,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        project.category,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: accent,
-                        ),
-                      ),
-                      _ProjectStatusBadge(status: project.status),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              project.name,
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                color: DashboardColors.textPrimary,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              project.description,
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.55,
-                color: DashboardColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 14),
-            for (final item in project.highlights)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Container(
-                        width: 5,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        item,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          height: 1.45,
-                          color: DashboardColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            if (widget.stretchToEqualHeight) const Spacer(),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 7,
-              runSpacing: 7,
-              children: project.techBadges
-                  .map(
-                    (badge) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: accent.withValues(alpha: 0.28),
-                        ),
-                      ),
-                      child: Text(
-                        badge,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: accent,
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            if (project.clientLabel != null && project.clientUrl != null) ...[
-              const SizedBox(height: 12),
-              _ClientLinkChip(
-                label: project.clientLabel!,
-                url: project.clientUrl!,
-                accent: accent,
-              ),
-            ],
-          ],
-        ),
+              )
+            : cardContent,
       ),
     );
   }
@@ -344,25 +397,22 @@ class _ProjectStatusBadge extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
           Flexible(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: color,
-                ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: color,
               ),
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -423,4 +473,3 @@ class _ClientLinkChip extends StatelessWidget {
     );
   }
 }
-

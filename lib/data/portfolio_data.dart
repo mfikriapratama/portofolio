@@ -102,6 +102,7 @@ class ProjectItem {
     required this.techBadges,
     this.clientLabel,
     this.clientUrl,
+    this.screenshots = const [],
   });
 
   final ProjectKind kind;
@@ -113,6 +114,7 @@ class ProjectItem {
   final List<String> techBadges;
   final String? clientLabel;
   final String? clientUrl;
+  final List<String> screenshots;
 }
 
 class ExperienceItem {
@@ -293,9 +295,9 @@ abstract final class PortfolioData {
       kind: ProjectKind.enterprise,
       status: ProjectStatus.production,
       name: 'iBranch – Infrastructure Branch',
-      category: 'Enterprise Asset Management',
+      category: 'Enterprise Asset Management • BTN ITOD',
       description:
-          'Aplikasi enterprise yang digunakan oleh Bank BTN untuk mengelola aset di setiap kantor cabang—mengintegrasikan registrasi dan standarisasi aset, pemeliharaan aset dan proyek, presensi pengguna, serta pelaporan aktivitas dalam satu platform.',
+          'Aplikasi enterprise yang digunakan oleh Bank BTN Divisi ITOD untuk mengelola aset di setiap kantor cabang—mengintegrasikan registrasi dan standarisasi aset, pemeliharaan aset dan proyek, presensi pengguna, serta pelaporan aktivitas dalam satu platform.',
       highlights: [
         'Asset Management: registrasi aset dan pelaporan standarisasi aset cabang',
         'Maintenance Management: pengelolaan pemeliharaan aset serta maintenance proyek',

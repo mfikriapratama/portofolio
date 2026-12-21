@@ -17,21 +17,50 @@ class PortfolioDashboardPage extends StatefulWidget {
 }
 
 class _PortfolioDashboardPageState extends State<PortfolioDashboardPage> {
+  final _scrollController = ScrollController();
   final _summaryKey = GlobalKey();
   final _skillsKey = GlobalKey();
   final _projectsKey = GlobalKey();
   final _experienceKey = GlobalKey();
   int? _activeTabIndex;
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   Future<void> _scrollToSection(int index, GlobalKey key) async {
     setState(() => _activeTabIndex = index);
     final targetContext = key.currentContext;
-    if (targetContext == null) return;
-    await Scrollable.ensureVisible(
-      targetContext,
+    if (targetContext == null || !_scrollController.hasClients) return;
+
+    final targetBox = targetContext.findRenderObject() as RenderBox?;
+    final scrollBox =
+        _scrollController.position.context.storageContext.findRenderObject()
+            as RenderBox?;
+    if (targetBox == null || scrollBox == null) return;
+
+    // Hitung posisi Y section relatif terhadap viewport scroll
+    final targetOffsetInViewport = targetBox
+        .localToGlobal(Offset.zero, ancestor: scrollBox)
+        .dy;
+
+    // Tambahkan padding atas sedikit (20px) agar tidak terlalu menempel di tepi layar
+    const topMargin = 20.0;
+    final desiredOffset =
+        _scrollController.offset + targetOffsetInViewport - topMargin;
+
+    // Clamp agar tidak melebihi batas atas/bawah halaman
+    final clampedOffset = desiredOffset.clamp(
+      _scrollController.position.minScrollExtent,
+      _scrollController.position.maxScrollExtent,
+    );
+
+    await _scrollController.animateTo(
+      clampedOffset,
       duration: const Duration(milliseconds: 420),
       curve: Curves.easeOutCubic,
-      alignment: 0.04,
     );
   }
 
@@ -48,15 +77,13 @@ class _PortfolioDashboardPageState extends State<PortfolioDashboardPage> {
           gradient: RadialGradient(
             center: Alignment(-0.85, -1.0),
             radius: 1.35,
-            colors: [
-              Color(0xFF13223D),
-              DashboardColors.background,
-            ],
+            colors: [Color(0xFF13223D), DashboardColors.background],
           ),
         ),
         child: SafeArea(
           child: SelectionArea(
             child: SingleChildScrollView(
+              controller: _scrollController,
               padding: EdgeInsets.symmetric(
                 horizontal: horizontalPadding,
                 vertical: verticalPadding,
@@ -276,15 +303,15 @@ class _NeonNavTabState extends State<_NeonNavTab> {
             ],
           )
         : widget.isActive
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  DashboardColors.primary.withValues(alpha: 0.24),
-                  DashboardColors.secondary.withValues(alpha: 0.2),
-                ],
-              )
-            : null;
+        ? LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              DashboardColors.primary.withValues(alpha: 0.24),
+              DashboardColors.secondary.withValues(alpha: 0.2),
+            ],
+          )
+        : null;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -309,8 +336,8 @@ class _NeonNavTabState extends State<_NeonNavTab> {
                 alpha: _hovered
                     ? 0.45
                     : widget.isActive
-                        ? 0.3
-                        : 0.16,
+                    ? 0.3
+                    : 0.16,
               ),
               blurRadius: _hovered ? 14 : 9,
               spreadRadius: _hovered ? 0.5 : 0,

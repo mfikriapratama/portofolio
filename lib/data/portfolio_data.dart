@@ -156,12 +156,12 @@ class DashboardLabels {
 abstract final class PortfolioData {
   static const labels = DashboardLabels(
     quickStatsTitle: 'Ringkasan Utama',
-    techStackTitle: 'Tech Stack & Keahlian',
-    techStackSubtitle:
-        'Teknologi mobile, state management, dan backend yang digunakan dalam produksi',
+    techStackTitle: 'Tech Stack',
+    techStackSubtitle: '',
+    // 'Teknologi mobile, state management, dan backend yang digunakan dalam produksi',
     projectsTitle: 'Featured Projects',
-    projectsSubtitle:
-        'Proyek utama yang mencakup enterprise asset, pemberdayaan UMKM, HR attendance, produktivitas, e-commerce, PPOB, logistik, perbankan syariah, dan EdTech',
+    projectsSubtitle: '',
+    //'Proyek utama yang mencakup enterprise asset, pemberdayaan UMKM, HR attendance, produktivitas, e-commerce, PPOB, logistik, perbankan syariah, dan EdTech',
     experienceTitle: 'Experience',
     experienceSubtitle:
         'Ringkasan kontribusi pengembangan aplikasi mobile & integrasi sistem',
@@ -181,12 +181,6 @@ abstract final class PortfolioData {
         'Memulai karier mobile sejak 2019 sebagai Native Android Developer dan fokus membangun aplikasi dengan Flutter sejak 2021—mulai dari merancang antarmuka iOS dan Android hingga mengawal proses rilisnya ke pengguna. Selain Flutter, Android Native, dan SwiftUI di sisi mobile, saya juga terbiasa turun langsung mengintegrasikan layanan backend dengan Java (Spring Boot & Quarkus), PostgreSQL, dan autentikasi JWT.',
     contacts: [
       ContactLink(
-        kind: ContactKind.github,
-        label: 'GitHub',
-        value: 'github.com/mfikriapratama',
-        url: 'https://github.com/mfikriapratama',
-      ),
-      ContactLink(
         kind: ContactKind.linkedin,
         label: 'LinkedIn',
         value: 'linkedin.com/in/mfikriapratama',
@@ -204,25 +198,25 @@ abstract final class PortfolioData {
   static const quickStats = <QuickStat>[
     QuickStat(
       kind: StatKind.platform,
-      label: 'Fokus Platform',
+      label: 'Platform',
       value: 'iOS & Android',
-      caption: 'Cross-platform Flutter & native SwiftUI',
+      caption: 'Cross-platform Flutter',
     ),
     QuickStat(
       kind: StatKind.projects,
-      label: 'Proyek Utama',
+      label: 'Proyek',
       value: '9 Apps',
       caption: '6 Production (1 discontinued) & 3 Prototype/UAT',
     ),
     QuickStat(
       kind: StatKind.coreTech,
       label: 'Teknologi',
-      value: 'Flutter • SwiftUI',
+      value: 'Flutter',
       caption: 'Didukung Spring Boot, PostgreSQL & JWT',
     ),
     QuickStat(
       kind: StatKind.release,
-      label: 'Distribusi & Rilis',
+      label: 'Distribusi',
       value: 'STG / PRD',
       caption: 'Play Store, App Store, TestFlight & Firebase/FCM',
     ),
@@ -270,7 +264,6 @@ abstract final class PortfolioData {
         'PostgreSQL',
         'JWT',
         'ZK Framework',
-        'React.js',
       ],
     ),
   ];
@@ -300,7 +293,7 @@ abstract final class PortfolioData {
       kind: ProjectKind.enterprise,
       status: ProjectStatus.production,
       name: 'iBranch – Infrastructure Branch',
-      category: 'Enterprise Asset & Workforce Management',
+      category: 'Enterprise Asset Management',
       description:
           'Aplikasi enterprise yang digunakan oleh Bank BTN untuk mengelola aset di setiap kantor cabang—mengintegrasikan registrasi dan standarisasi aset, pemeliharaan aset dan proyek, presensi pengguna, serta pelaporan aktivitas dalam satu platform.',
       highlights: [

@@ -27,10 +27,7 @@ class ProjectPreviewPage extends StatelessWidget {
         titleSpacing: 0,
         title: Text(
           project.name,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -42,10 +39,7 @@ class ProjectPreviewPage extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(-0.85, -1.0),
             radius: 1.35,
-            colors: [
-              Color(0xFF13223D),
-              DashboardColors.background,
-            ],
+            colors: [Color(0xFF13223D), DashboardColors.background],
           ),
         ),
         child: SafeArea(
@@ -151,29 +145,48 @@ class ProjectPreviewPage extends StatelessWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: screenshots.length,
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: isDesktop ? 3 : (screenWidth >= 520 ? 2 : 1),
+                          crossAxisCount: isDesktop
+                              ? 3
+                              : (screenWidth >= 520 ? 2 : 1),
                           crossAxisSpacing: 16,
                           mainAxisSpacing: 16,
                           childAspectRatio: 9 / 16,
                         ),
                         itemBuilder: (context, index) {
-                          final assetPath = screenshots[index];
+                          final imageUrl = screenshots[index];
                           return MouseRegion(
                             cursor: SystemMouseCursors.click,
                             child: GestureDetector(
-                              onTap: () => _openZoom(context, assetPath),
+                              onTap: () => _openZoom(context, imageUrl),
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: DashboardColors.surface,
                                   borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(color: DashboardColors.border),
+                                  border: Border.all(
+                                    color: DashboardColors.border,
+                                  ),
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: Image.asset(
-                                    assetPath,
+                                  child: Image.network(
+                                    imageUrl,
                                     fit: BoxFit.contain,
+                                    loadingBuilder: (context, child, progress) {
+                                      if (progress == null) return child;
+                                      return Center(
+                                        child: CircularProgressIndicator(
+                                          value:
+                                              progress.expectedTotalBytes !=
+                                                  null
+                                              ? progress.cumulativeBytesLoaded /
+                                                    progress.expectedTotalBytes!
+                                              : null,
+                                          strokeWidth: 2,
+                                          color: accent,
+                                        ),
+                                      );
+                                    },
                                     errorBuilder: (_, __, ___) => const Center(
                                       child: Icon(
                                         Icons.broken_image_outlined,
@@ -197,29 +210,55 @@ class ProjectPreviewPage extends StatelessWidget {
     );
   }
 
-  void _openZoom(BuildContext context, String assetPath) {
+  void _openZoom(BuildContext context, String imageUrl) {
+    final size = MediaQuery.sizeOf(context);
+
     showDialog<void>(
       context: context,
-      builder: (_) => Dialog(
-        backgroundColor: Colors.black.withValues(alpha: 0.92),
+      barrierColor: Colors.black.withValues(alpha: 0.9),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.all(16),
-        child: Stack(
-          children: [
-            InteractiveViewer(
-              maxScale: 4,
-              child: Center(
-                child: Image.asset(assetPath, fit: BoxFit.contain),
+        child: SizedBox(
+          width: size.width,
+          height: size.height,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: InteractiveViewer(
+                  minScale: 0.5,
+                  maxScale: 4,
+                  child: Center(
+                    child: Image.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return const Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        );
+                      },
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Icon(
+                          Icons.broken_image_outlined,
+                          color: Colors.white54,
+                          size: 40,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded, color: Colors.white),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IconButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -156,6 +156,9 @@ class DashboardLabels {
 }
 
 abstract final class PortfolioData {
+  static const String screenshotBaseUrl =
+      'https://cdn.jsdelivr.net/gh/mfikriapratama/portfolio-assets@main';
+
   static const labels = DashboardLabels(
     quickStatsTitle: 'Ringkasan Utama',
     techStackTitle: 'Tech Stack',
@@ -313,6 +316,7 @@ abstract final class PortfolioData {
         'Docker',
         'REST API',
       ],
+      screenshots: ['$screenshotBaseUrl/ibranch/ibranch_1.PNG'],
     ),
     ProjectItem(
       kind: ProjectKind.umkm,

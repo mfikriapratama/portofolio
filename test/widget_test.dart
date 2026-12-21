@@ -41,7 +41,7 @@ void main() {
       expect(find.text(group.title), findsOneWidget);
     }
 
-    expect(find.text('MyHartono Mobile'), findsOneWidget);
+    expect(find.text('MyHartono'), findsOneWidget);
     expect(find.text('iBranch – Infrastructure Branch'), findsOneWidget);
     expect(find.text('JITU – Jendela Informasi Terpadu UMKM'), findsOneWidget);
     expect(find.text('eAbsensi'), findsOneWidget);
@@ -70,7 +70,7 @@ void main() {
     await pumpPortfolioAtSize(tester, const Size(390, 844));
 
     expect(find.text(PortfolioData.profile.name), findsOneWidget);
-    expect(find.text('MyHartono Mobile'), findsOneWidget);
+    expect(find.text('MyHartono'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text(PortfolioData.labels.footerNote),
@@ -92,7 +92,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await pumpPortfolioAtSize(tester, const Size(768, 1024));
-    expect(find.text('MyHartono Mobile'), findsOneWidget);
+    expect(find.text('MyHartono'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

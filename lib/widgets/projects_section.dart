@@ -297,7 +297,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Lihat Screenshot (${project.screenshots.length})',
+                        'Lihat Detail',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

@@ -273,11 +273,11 @@ abstract final class PortfolioData {
     ),
   ];
 
-  static const projects = <ProjectItem>[
+  static final projects = <ProjectItem>[
     ProjectItem(
       kind: ProjectKind.ecommerce,
       status: ProjectStatus.production,
-      name: 'MyHartono Mobile',
+      name: 'MyHartono',
       category: 'E-Commerce Mobile App',
       description:
           'Aplikasi e-commerce ritel elektronik berbasis Flutter dengan dukungan konfigurasi multi-environment STG/PRD, integrasi notifikasi Firebase/FCM, serta distribusi rilis ke App Store dan TestFlight.',
@@ -316,7 +316,10 @@ abstract final class PortfolioData {
         'Docker',
         'REST API',
       ],
-      screenshots: ['$screenshotBaseUrl/ibranch/ibranch_1.PNG'],
+      screenshots: List.generate(
+        28,
+        (i) => '$screenshotBaseUrl/ibranch/ibranch_${i + 1}.PNG',
+      ),
     ),
     ProjectItem(
       kind: ProjectKind.umkm,
@@ -337,6 +340,10 @@ abstract final class PortfolioData {
         'React.js',
         'Internal Distribution',
       ],
+      screenshots: List.generate(
+        26,
+        (i) => '$screenshotBaseUrl/jitu/jitu_${i + 1}.PNG',
+      ),
     ),
     ProjectItem(
       kind: ProjectKind.attendance,
@@ -400,11 +407,12 @@ abstract final class PortfolioData {
       kind: ProjectKind.logistics,
       status: ProjectStatus.prototypeUat,
       name: 'Waroong – Mobile Application',
-      category: 'Order & Delivery Management',
+      category: 'POS, Order & Delivery Management',
       description:
-          'Aplikasi mobile berbasis Flutter untuk mendukung operasional pemesanan dan pengelolaan aktivitas pengiriman dengan integrasi backend Odoo, termasuk akses informasi transaksi serta aktivitas operasional driver.',
+          'Aplikasi mobile berbasis Flutter untuk mendukung operasional Point of Sale (POS), pemesanan, dan pengelolaan aktivitas pengiriman dengan integrasi backend Odoo. Dilengkapi fitur pencetakan struk via printer thermal Bluetooth serta akses informasi transaksi dan aktivitas operasional driver.',
       highlights: [
         'Pengembangan modul navigasi utama: Home, Transaction, Activity, dan Profile',
+        'Fitur POS dengan dukungan cetak struk menggunakan printer thermal Bluetooth',
         'Integrasi Odoo JSON-RPC API untuk data transaksi dan aktivitas driver',
         'Autentikasi session & API Key dengan konfigurasi environment DEV, STG, dan PRD',
       ],
@@ -412,12 +420,18 @@ abstract final class PortfolioData {
         'Flutter',
         'Dart',
         'Riverpod',
+        'POS',
+        'Bluetooth Thermal Printer',
         'Odoo JSON-RPC',
         'Session & Cookie',
         'DEV/STG/PRD',
       ],
       clientLabel: 'the-alamui.com',
       clientUrl: 'https://www.the-alamui.com',
+      screenshots: List.generate(
+        20,
+        (i) => '$screenshotBaseUrl/waroong/waroong_${i + 1}.png',
+      ),
     ),
     ProjectItem(
       kind: ProjectKind.banking,
@@ -451,13 +465,17 @@ abstract final class PortfolioData {
         'Structured Vocabulary Data',
         'Audio & Character Assets',
       ],
+      screenshots: List.generate(
+        11,
+        (i) => '$screenshotBaseUrl/shumiapp/shumiapp_${i + 1}.png',
+      ),
     ),
   ];
 
   static const experiences = <ExperienceItem>[
     ExperienceItem(
       period: 'Production • E-Commerce',
-      title: 'Pengembangan & Rilis MyHartono Mobile',
+      title: 'Pengembangan & Rilis MyHartono',
       organization: 'Flutter • iOS & Android',
       description:
           'Mengelola siklus pengembangan aplikasi e-commerce lintas platform dari implementasi fitur hingga distribusi ke pengguna.',

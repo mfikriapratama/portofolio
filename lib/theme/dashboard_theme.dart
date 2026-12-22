@@ -11,6 +11,7 @@ abstract final class DashboardColors {
   static const secondary = Color(0xFF6366F1);
   static const emerald = Color(0xFF10B981);
   static const amber = Color(0xFFF59E0B);
+  static const red = Color(0xFFEF4444);
 
   static const textPrimary = Color(0xFFF8FAFC);
   static const textSecondary = Color(0xFF94A3B8);

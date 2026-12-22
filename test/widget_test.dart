@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:portofikri/data/portfolio_data.dart';
+import 'package:portofikri/data/shared_string.dart';
 import 'package:portofikri/main.dart';
+import 'package:portofikri/theme/dashboard_theme.dart';
+import 'package:portofikri/widgets/quick_stats_grid.dart';
 
 void main() {
   Future<void> pumpPortfolioAtSize(WidgetTester tester, Size size) async {
@@ -80,6 +83,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Section muncul dengan animasi saat masuk viewport', (
+    WidgetTester tester,
+  ) async {
+    await pumpPortfolioAtSize(tester, const Size(390, 844));
+
+    final experienceHeader = find
+        .text(PortfolioData.labels.experienceTitle)
+        .last;
+    final revealAnimation = find
+        .ancestor(of: experienceHeader, matching: find.byType(AnimatedOpacity))
+        .first;
+
+    expect(tester.widget<AnimatedOpacity>(revealAnimation).opacity, 0);
+
+    await tester.scrollUntilVisible(experienceHeader, 250);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<AnimatedOpacity>(revealAnimation).opacity, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Dashboard aman di layar sangat sempit (320px) dan tablet', (
     WidgetTester tester,
   ) async {
@@ -130,6 +154,67 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Kartu statistik menyala saat pointer di-hover', (
+    WidgetTester tester,
+  ) async {
+    final stat = PortfolioData.quickStats.first;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: QuickStatsGrid(stats: [stat])),
+      ),
+    );
+
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.addPointer(location: Offset.zero);
+    await gesture.moveTo(tester.getCenter(find.text(stat.label)));
+    await tester.pumpAndSettle();
+
+    final card = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer),
+    );
+    final decoration = card.decoration! as BoxDecoration;
+    expect(decoration.color, DashboardColors.surfaceElevated);
+    expect(
+      decoration.border!.top.color,
+      DashboardColors.primary.withValues(alpha: 0.65),
+    );
+  });
+
+  testWidgets('Tautan AppStore eAbsensi memakai URL App Store yang benar', (
+    WidgetTester tester,
+  ) async {
+    String? copiedText;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall methodCall) async {
+        if (methodCall.method == 'Clipboard.setData') {
+          final args = methodCall.arguments as Map<dynamic, dynamic>;
+          copiedText = args['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      );
+    });
+
+    await pumpPortfolioAtSize(tester, const Size(1280, 900));
+
+    final appStoreLink = find.text(SharedString.appStore);
+    await tester.scrollUntilVisible(appStoreLink, 250);
+    await tester.tap(appStoreLink);
+    await tester.pumpAndSettle();
+
+    expect(
+      copiedText,
+      'https://apps.apple.com/id/app/eabsensi-v2/id6747309418',
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Tombol navigasi cepat menggulir ke section Experience', (
     WidgetTester tester,

@@ -1,6 +1,8 @@
 /// Seluruh data teks portofolio dipusatkan di file ini agar mudah diperbarui.
 library;
 
+import 'shared_string.dart';
+
 enum ContactKind { github, linkedin, email }
 
 enum StatKind { platform, projects, coreTech, release }
@@ -20,6 +22,7 @@ enum ProjectKind {
 }
 
 enum ProjectStatus {
+  dev,
   production,
   productionInternal,
   productionDiscontinued,
@@ -102,6 +105,8 @@ class ProjectItem {
     required this.techBadges,
     this.clientLabel,
     this.clientUrl,
+    this.appStoreUrl,
+    this.playStoreUrl,
     this.screenshots = const [],
   });
 
@@ -114,6 +119,8 @@ class ProjectItem {
   final List<String> techBadges;
   final String? clientLabel;
   final String? clientUrl;
+  final String? appStoreUrl;
+  final String? playStoreUrl;
   final List<String> screenshots;
 }
 
@@ -181,7 +188,7 @@ abstract final class PortfolioData {
     avatarAssetPath: 'assets/images/profile_photo.jpg',
     role: 'Mobile Application Developer — Flutter, iOS & Android',
     availabilityLabel: 'Mobile App Developer',
-    location: 'Indonesia',
+    location: 'Halim, Jakarta - Indonesia',
     summary:
         'Memulai karier mobile sejak 2019 sebagai Native Android Developer dan fokus membangun aplikasi dengan Flutter sejak 2021—mulai dari merancang antarmuka iOS dan Android hingga mengawal proses rilisnya ke pengguna. Selain Flutter, Android Native, dan SwiftUI di sisi mobile, saya juga terbiasa turun langsung mengintegrasikan layanan backend dengan Java (Spring Boot & Quarkus), PostgreSQL, dan autentikasi JWT.',
     contacts: [
@@ -216,14 +223,14 @@ abstract final class PortfolioData {
     QuickStat(
       kind: StatKind.coreTech,
       label: 'Teknologi',
-      value: 'Flutter',
-      caption: 'Didukung Spring Boot, PostgreSQL & JWT',
+      value: SharedString.flutter,
+      caption: 'Didukung Spring Boot, PostgreSQL',
     ),
     QuickStat(
       kind: StatKind.release,
       label: 'Distribusi',
-      value: 'STG / PRD',
-      caption: 'Play Store, App Store, TestFlight & Firebase/FCM',
+      value: 'End-to-End',
+      caption: 'DEV / STG / PRD • Play Store, App Store & TestFlight',
     ),
   ];
 
@@ -233,12 +240,12 @@ abstract final class PortfolioData {
       title: 'Mobile',
       subtitle: 'Pengembangan aplikasi cross-platform & native',
       skills: [
-        'Flutter',
-        'Dart',
-        'Android Native',
-        'SwiftUI',
-        'Android Studio',
-        'Xcode',
+        SharedString.flutter,
+        SharedString.dart,
+        SharedString.androidNative,
+        SharedString.swiftUi,
+        SharedString.androidStudio,
+        SharedString.xcode,
         'Gradle',
       ],
     ),
@@ -248,11 +255,12 @@ abstract final class PortfolioData {
       subtitle:
           'Manajemen state, penyimpanan lokal, API client & push notification',
       skills: [
-        'Riverpod',
+        SharedString.riverpod,
+        SharedString.blocCubit,
         'GetX',
-        'Dio',
+        SharedString.dio,
         'Hive',
-        'Firebase/FCM',
+        SharedString.firebaseFcm,
         'REST / JSON-RPC',
       ],
     ),
@@ -262,13 +270,11 @@ abstract final class PortfolioData {
       subtitle:
           'Layanan REST API, database relasional, keamanan autentikasi & web admin',
       skills: [
-        'Java Spring Boot',
-        'Quarkus',
-        'Spring Security',
-        'Spring Data JPA',
-        'PostgreSQL',
-        'JWT',
-        'ZK Framework',
+        SharedString.javaSpringBoot,
+        'Java Quarkus',
+        SharedString.postgresSql,
+        SharedString.jwt,
+        SharedString.zkFramework,
       ],
     ),
   ];
@@ -276,7 +282,7 @@ abstract final class PortfolioData {
   static final projects = <ProjectItem>[
     ProjectItem(
       kind: ProjectKind.ecommerce,
-      status: ProjectStatus.production,
+      status: ProjectStatus.dev,
       name: 'MyHartono',
       category: 'E-Commerce Mobile App',
       description:
@@ -284,20 +290,24 @@ abstract final class PortfolioData {
       highlights: [
         'Setup multi-environment Staging & Production',
         'Integrasi push notification via Firebase/FCM',
-        'Qiscuss Live Chat',
+        SharedString.qiscussLiveChat,
       ],
       techBadges: [
-        'Flutter',
-        'Dart',
+        SharedString.flutter,
+        SharedString.dart,
         'Multi-Env STG/PRD',
-        'Firebase/FCM',
-        'Qiscuss Live Chat',
+        SharedString.firebaseFcm,
+        SharedString.qiscussLiveChat,
       ],
+      screenshots: List.generate(
+        13,
+        (i) => '$screenshotBaseUrl/myhartono/myhartono_${i + 1}.png',
+      ),
     ),
     ProjectItem(
       kind: ProjectKind.enterprise,
-      status: ProjectStatus.production,
-      name: 'iBranch – Infrastructure Branch',
+      status: ProjectStatus.productionInternal,
+      name: 'iBranch • Infrastructure Branch',
       category: 'Enterprise Asset Management • BTN ITOD',
       description:
           'Aplikasi enterprise yang digunakan oleh Bank BTN Divisi ITOD untuk mengelola aset di setiap kantor cabang—mengintegrasikan registrasi dan standarisasi aset, pemeliharaan aset dan proyek, presensi pengguna, serta pelaporan aktivitas dalam satu platform.',
@@ -307,14 +317,11 @@ abstract final class PortfolioData {
         'Attendance & Activity Reporting: presensi pengguna serta riwayat pelaporan aktivitas',
       ],
       techBadges: [
-        'Flutter',
-        'Dart',
-        'Spring Boot',
-        'Spring Data JPA',
-        'Spring Security',
-        'PostgreSQL',
-        'Docker',
-        'REST API',
+        SharedString.flutter,
+        SharedString.dart,
+        SharedString.javaSpringBoot,
+        SharedString.postgresSql,
+        SharedString.restApi,
       ],
       screenshots: List.generate(
         28,
@@ -324,7 +331,7 @@ abstract final class PortfolioData {
     ProjectItem(
       kind: ProjectKind.umkm,
       status: ProjectStatus.productionInternal,
-      name: 'JITU – Jendela Informasi Terpadu UMKM',
+      name: 'JITU • Jendela Informasi Terpadu UMKM',
       category: 'UMKM Empowerment • BNI CSE',
       description:
           'Aplikasi mobile milik BNI divisi CSE sebagai pusat informasi dan pengelolaan aktivitas program pemberdayaan UMKM—mengintegrasikan pengelolaan UMKM & Rumah BUMN, kunjungan, pelatihan, event, content plan, serta media center sebagai informasi untuk para pengelola.',
@@ -334,11 +341,12 @@ abstract final class PortfolioData {
         'Media Center, History & Helpdesk: riwayat aktivitas & layanan bantuan',
       ],
       techBadges: [
-        'Flutter',
-        'Dart',
-        'Java Spring Boot',
+        SharedString.flutter,
+        SharedString.dart,
+        SharedString.javaSpringBoot,
         'React.js',
         'Internal Distribution',
+        SharedString.restApi,
       ],
       screenshots: List.generate(
         26,
@@ -351,25 +359,30 @@ abstract final class PortfolioData {
       name: 'eAbsensi',
       category: 'HR & Geolocation Attendance',
       description:
-          'Sistem presensi karyawan berbasis geolocation (aplikasi mobile, backend service, dan web admin) yang memvalidasi radius jarak perangkat terhadap koordinat kantor atau titik tugas sebelum presensi diizinkan.',
+          'Aplikasi internal PT Swadharma Duta Data untuk presensi karyawan berbasis geolocation (aplikasi mobile, backend service, dan web admin) yang memvalidasi radius jarak perangkat terhadap koordinat kantor atau titik tugas sebelum presensi diizinkan.',
       highlights: [
         'Aplikasi mobile presensi GPS dengan validasi radius koordinat kantor/tugas',
         'Pengembangan backend service proses bisnis presensi menggunakan Java & Quarkus',
         'Pengembangan web admin berbasis ZK Framework untuk pengelolaan presensi',
       ],
       techBadges: [
-        'Flutter',
-        'Dart',
-        'Riverpod',
-        'Dio',
-        'Java',
-        'Quarkus',
-        'ZK Framework',
+        SharedString.flutter,
+        SharedString.dart,
+        SharedString.riverpod,
+        SharedString.dio,
+        SharedString.java,
+        SharedString.quarkus,
+        SharedString.zkFramework,
       ],
+      screenshots: List.generate(
+        8,
+        (i) => '$screenshotBaseUrl/eabsensi/eabsensi_${i + 1}.PNG',
+      ),
+      appStoreUrl: 'https://apps.apple.com/id/app/eabsensi-v2/id6747309418',
     ),
     ProjectItem(
       kind: ProjectKind.productivity,
-      status: ProjectStatus.production,
+      status: ProjectStatus.productionInternal,
       name: 'Action — Activity Monitoring Application',
       category: 'Workforce Productivity • Internal App',
       description:
@@ -380,13 +393,13 @@ abstract final class PortfolioData {
         'Integrasi lintas platform: mobile (Flutter), backend (Quarkus), dan web admin (ZK)',
       ],
       techBadges: [
-        'Flutter',
-        'Dart',
-        'Riverpod',
-        'Dio',
-        'Java',
-        'Quarkus',
-        'ZK Framework',
+        SharedString.flutter,
+        SharedString.dart,
+        SharedString.riverpod,
+        SharedString.dio,
+        SharedString.java,
+        SharedString.quarkus,
+        SharedString.zkFramework,
       ],
     ),
     ProjectItem(
@@ -401,7 +414,12 @@ abstract final class PortfolioData {
         'Implementasi tampilan dan alur transaksi digital serta layanan PPOB',
         'Integrasi REST API dari sisi client untuk pemrosesan transaksi',
       ],
-      techBadges: ['Android Native', 'Android Studio', 'REST API', 'PPOB'],
+      techBadges: [
+        SharedString.androidNative,
+        SharedString.androidStudio,
+        SharedString.restApi,
+        'PPOB',
+      ],
     ),
     ProjectItem(
       kind: ProjectKind.logistics,
@@ -417,9 +435,9 @@ abstract final class PortfolioData {
         'Autentikasi session & API Key dengan konfigurasi environment DEV, STG, dan PRD',
       ],
       techBadges: [
-        'Flutter',
-        'Dart',
-        'Riverpod',
+        SharedString.flutter,
+        SharedString.dart,
+        SharedString.riverpod,
         'POS',
         'Bluetooth Thermal Printer',
         'Odoo JSON-RPC',
@@ -437,7 +455,7 @@ abstract final class PortfolioData {
       kind: ProjectKind.banking,
       status: ProjectStatus.prototype,
       name: 'Bale Syariah',
-      category: 'Islamic Mobile Banking (POC)',
+      category: 'Mobile Banking (POC)',
       description:
           'Pengembangan prototipe (POC) fitur keamanan PIN dan tarik tunai (cash withdrawal) menggunakan SwiftUI di sisi iOS, terintegrasi dengan layanan backend Java Spring Boot, PostgreSQL, dan JWT.',
       highlights: [
@@ -445,7 +463,17 @@ abstract final class PortfolioData {
         'Integrasi REST API aman berbasis JWT authentication',
         'Pengelolaan data transaksional dengan Spring Boot & PostgreSQL',
       ],
-      techBadges: ['SwiftUI', 'Xcode', 'Java Spring Boot', 'PostgreSQL', 'JWT'],
+      techBadges: [
+        SharedString.swiftUi,
+        SharedString.xcode,
+        SharedString.javaSpringBoot,
+        SharedString.postgresSql,
+        SharedString.jwt,
+      ],
+      screenshots: List.generate(
+        9,
+        (i) => '$screenshotBaseUrl/bsn/bsn_${i + 1}.png',
+      ),
     ),
     ProjectItem(
       kind: ProjectKind.edtech,
@@ -460,8 +488,8 @@ abstract final class PortfolioData {
         'Pembentukan soal kuis dinamis dengan pilihan jawaban acak dari data kosakata',
       ],
       techBadges: [
-        'Flutter',
-        'Dart',
+        SharedString.flutter,
+        SharedString.dart,
         'Structured Vocabulary Data',
         'Audio & Character Assets',
       ],
@@ -474,8 +502,8 @@ abstract final class PortfolioData {
 
   static const experiences = <ExperienceItem>[
     ExperienceItem(
-      period: 'Production • E-Commerce',
-      title: 'Pengembangan & Rilis MyHartono',
+      period: 'E-Commerce',
+      title: 'Pengembangan MyHartono',
       organization: 'Flutter • iOS & Android',
       description:
           'Mengelola siklus pengembangan aplikasi e-commerce lintas platform dari implementasi fitur hingga distribusi ke pengguna.',
@@ -486,7 +514,31 @@ abstract final class PortfolioData {
       ],
     ),
     ExperienceItem(
-      period: 'Production • Enterprise (Bank BTN)',
+      period: 'POC / Prototype • Banking',
+      title: 'Fitur PIN & Cash Withdrawal — Bale Syariah',
+      organization: 'SwiftUI • Spring Boot • PostgreSQL • JWT',
+      description:
+          'Membangun prototipe (POC) fitur perbankan syariah untuk memvalidasi alur keamanan, validasi token, dan integrasi transaksi.',
+      achievements: [
+        'Merancang antarmuka dan alur fitur PIN serta cash withdrawal secara native menggunakan SwiftUI.',
+        'Menghubungkan aplikasi iOS dengan backend Java Spring Boot, database PostgreSQL, dan proteksi endpoint berbasis JWT.',
+      ],
+    ),
+    ExperienceItem(
+      period: 'Prototype / UAT • Logistics',
+      title: 'Flutter Mobile Developer — Waroong Mobile Application',
+      organization:
+          'the-alamui.com (Client) • Flutter • Riverpod • Odoo JSON-RPC',
+      description:
+          'Mengembangkan aplikasi mobile operasional pemesanan dan pengiriman yang terintegrasi dengan backend Odoo serta manajemen sesi terautentikasi.',
+      achievements: [
+        'Membangun modul navigasi dan halaman inti aplikasi meliputi Home, Transaction, Activity, dan Profile.',
+        'Mengintegrasikan layanan Odoo JSON-RPC API serta HTTP/REST untuk sinkronisasi data transaksi dan aktivitas driver.',
+        'Mengimplementasikan autentikasi berbasis session & API Key beserta konfigurasi multi-environment Development, Staging, dan Production.',
+      ],
+    ),
+    ExperienceItem(
+      period: 'Production (Internal) • Enterprise (Bank BTN)',
       title: 'Mobile / Fullstack Developer — iBranch (Infrastructure Branch)',
       organization:
           'Bank BTN (Client) • Flutter • Spring Boot • PostgreSQL • Docker',
@@ -523,7 +575,7 @@ abstract final class PortfolioData {
       ],
     ),
     ExperienceItem(
-      period: 'Production • PT Swadharma Duta Data',
+      period: 'Production (Internal) • PT Swadharma Duta Data',
       title: 'Mobile & Backend Developer — Action Activity Monitoring',
       organization: 'PT Swadharma Duta Data • Flutter • Quarkus • ZK Framework',
       description:
@@ -532,30 +584,6 @@ abstract final class PortfolioData {
         'Mengembangkan fitur pencatatan daily activity yang terhubung dengan proyek aktif dan calon proyek (prospective projects).',
         'Mengimplementasikan fitur Feed untuk menampilkan aktivitas harian pengguna dengan filter satu minggu terakhir.',
         'Membangun integrasi antara aplikasi mobile (Flutter, Riverpod, Dio), backend service (Java & Quarkus), serta web admin (ZK Framework).',
-      ],
-    ),
-    ExperienceItem(
-      period: 'Prototype / UAT • Logistics',
-      title: 'Flutter Mobile Developer — Waroong Mobile Application',
-      organization:
-          'the-alamui.com (Client) • Flutter • Riverpod • Odoo JSON-RPC',
-      description:
-          'Mengembangkan aplikasi mobile operasional pemesanan dan pengiriman yang terintegrasi dengan backend Odoo serta manajemen sesi terautentikasi.',
-      achievements: [
-        'Membangun modul navigasi dan halaman inti aplikasi meliputi Home, Transaction, Activity, dan Profile.',
-        'Mengintegrasikan layanan Odoo JSON-RPC API serta HTTP/REST untuk sinkronisasi data transaksi dan aktivitas driver.',
-        'Mengimplementasikan autentikasi berbasis session & API Key beserta konfigurasi multi-environment Development, Staging, dan Production.',
-      ],
-    ),
-    ExperienceItem(
-      period: 'POC / Prototype • Banking',
-      title: 'Fitur PIN & Cash Withdrawal — Bale Syariah',
-      organization: 'SwiftUI • Spring Boot • PostgreSQL • JWT',
-      description:
-          'Membangun prototipe (POC) fitur perbankan syariah untuk memvalidasi alur keamanan, validasi token, dan integrasi transaksi.',
-      achievements: [
-        'Merancang antarmuka dan alur fitur PIN serta cash withdrawal secara native menggunakan SwiftUI.',
-        'Menghubungkan aplikasi iOS dengan backend Java Spring Boot, database PostgreSQL, dan proteksi endpoint berbasis JWT.',
       ],
     ),
     ExperienceItem(

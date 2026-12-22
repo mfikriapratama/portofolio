@@ -18,16 +18,117 @@ class PortfolioDashboardPage extends StatefulWidget {
 
 class _PortfolioDashboardPageState extends State<PortfolioDashboardPage> {
   final _scrollController = ScrollController();
+  final _profileKey = GlobalKey();
   final _summaryKey = GlobalKey();
   final _skillsKey = GlobalKey();
   final _projectsKey = GlobalKey();
   final _experienceKey = GlobalKey();
+  final _revealedSections = <GlobalKey>{};
+  final _animatedSections = <GlobalKey>{};
   int? _activeTabIndex;
+  bool _revealCheckScheduled = false;
+  bool _animateRevealCheck = false;
+  double _lastScrollOffset = 0;
+
+  List<GlobalKey> get _sectionKeys => [
+    _profileKey,
+    _summaryKey,
+    _skillsKey,
+    _projectsKey,
+    _experienceKey,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_scheduleRevealCheck);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _lastScrollOffset = _scrollController.position.pixels;
+      _updateVisibleSections(animate: false);
+    });
+  }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_scheduleRevealCheck);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _scheduleRevealCheck() {
+    final offset = _scrollController.position.pixels;
+    if (offset > _lastScrollOffset) _animateRevealCheck = true;
+    _lastScrollOffset = offset;
+
+    if (_revealCheckScheduled) return;
+    _revealCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealCheckScheduled = false;
+      final animate = _animateRevealCheck;
+      _animateRevealCheck = false;
+      if (mounted) _updateVisibleSections(animate: animate);
+    });
+  }
+
+  void _updateVisibleSections({required bool animate}) {
+    if (!_scrollController.hasClients) return;
+
+    final viewport =
+        _scrollController.position.context.storageContext.findRenderObject()
+            as RenderBox?;
+    if (viewport == null || !viewport.hasSize) return;
+
+    final viewportTop = viewport.localToGlobal(Offset.zero).dy;
+    final viewportBottom = viewportTop + viewport.size.height;
+    final newlyVisible = <GlobalKey>[];
+
+    for (final key in _sectionKeys) {
+      if (_revealedSections.contains(key)) continue;
+
+      final section = key.currentContext?.findRenderObject() as RenderBox?;
+      if (section == null || !section.hasSize) continue;
+
+      final sectionTop = section.localToGlobal(Offset.zero).dy;
+      final sectionBottom = sectionTop + section.size.height;
+      if (sectionBottom > viewportTop && sectionTop < viewportBottom) {
+        newlyVisible.add(key);
+      }
+    }
+
+    if (newlyVisible.isNotEmpty) {
+      setState(() {
+        _revealedSections.addAll(newlyVisible);
+        if (animate) _animatedSections.addAll(newlyVisible);
+      });
+    }
+  }
+
+  Widget _revealSection(GlobalKey key, Widget child) {
+    final isRevealed = _revealedSections.contains(key);
+    final duration = _animatedSections.contains(key)
+        ? const Duration(seconds: 2)
+        : Duration.zero;
+    const curve = Curves.easeOutCubic;
+
+    return KeyedSubtree(
+      key: key,
+      child: AnimatedOpacity(
+        opacity: isRevealed ? 1 : 0,
+        duration: duration,
+        curve: curve,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 20, end: isRevealed ? 0 : 20),
+          duration: duration,
+          curve: curve,
+          builder: (context, offsetY, animatedChild) => Transform.translate(
+            offset: Offset(0, offsetY),
+            child: animatedChild,
+          ),
+          child: child,
+        ),
+      ),
+    );
   }
 
   Future<void> _scrollToSection(int index, GlobalKey key) async {
@@ -103,11 +204,14 @@ class _PortfolioDashboardPageState extends State<PortfolioDashboardPage> {
                         experienceKey: _experienceKey,
                       ),
                       const SizedBox(height: 18),
-                      const ProfileHeaderCard(profile: PortfolioData.profile),
+                      _revealSection(
+                        _profileKey,
+                        const ProfileHeaderCard(profile: PortfolioData.profile),
+                      ),
                       const SizedBox(height: 28),
-                      KeyedSubtree(
-                        key: _summaryKey,
-                        child: Column(
+                      _revealSection(
+                        _summaryKey,
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SectionHeader(
@@ -122,27 +226,27 @@ class _PortfolioDashboardPageState extends State<PortfolioDashboardPage> {
                         ),
                       ),
                       const SizedBox(height: 32),
-                      KeyedSubtree(
-                        key: _skillsKey,
-                        child: SkillsSection(
+                      _revealSection(
+                        _skillsKey,
+                        SkillsSection(
                           title: PortfolioData.labels.techStackTitle,
                           subtitle: PortfolioData.labels.techStackSubtitle,
                           groups: PortfolioData.skillGroups,
                         ),
                       ),
                       const SizedBox(height: 32),
-                      KeyedSubtree(
-                        key: _projectsKey,
-                        child: ProjectsSection(
+                      _revealSection(
+                        _projectsKey,
+                        ProjectsSection(
                           title: PortfolioData.labels.projectsTitle,
                           subtitle: PortfolioData.labels.projectsSubtitle,
                           projects: PortfolioData.projects,
                         ),
                       ),
                       const SizedBox(height: 32),
-                      KeyedSubtree(
-                        key: _experienceKey,
-                        child: ExperienceSection(
+                      _revealSection(
+                        _experienceKey,
+                        ExperienceSection(
                           title: PortfolioData.labels.experienceTitle,
                           subtitle: PortfolioData.labels.experienceSubtitle,
                           experiences: PortfolioData.experiences,

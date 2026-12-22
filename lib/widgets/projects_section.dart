@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/portfolio_data.dart';
+import '../data/shared_string.dart';
 import '../pages/project_preview_page.dart';
 import '../theme/dashboard_theme.dart';
 import '../utils/web_link_helper.dart';
@@ -276,6 +277,8 @@ class _ProjectCardState extends State<_ProjectCard> {
                 .toList(),
           ),
           if ((project.clientLabel != null && project.clientUrl != null) ||
+              project.appStoreUrl != null ||
+              project.playStoreUrl != null ||
               hasScreenshots) ...[
             const SizedBox(height: 14),
             Wrap(
@@ -285,13 +288,24 @@ class _ProjectCardState extends State<_ProjectCard> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (project.clientLabel != null && project.clientUrl != null)
-                  _ClientLinkChip(
+                  _ProjectExternalLinkChip(
                     label: project.clientLabel!,
                     url: project.clientUrl!,
                     accent: accent,
-                  )
-                else
-                  const SizedBox.shrink(),
+                    prefix: 'Client',
+                  ),
+                if (project.appStoreUrl != null)
+                  _ProjectExternalLinkChip(
+                    label: SharedString.appStore,
+                    url: project.appStoreUrl!,
+                    accent: accent,
+                  ),
+                if (project.playStoreUrl != null)
+                  _ProjectExternalLinkChip(
+                    label: SharedString.playStore,
+                    url: project.playStoreUrl!,
+                    accent: accent,
+                  ),
                 if (hasScreenshots)
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -371,6 +385,7 @@ class _ProjectStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, label) = switch (status) {
+      ProjectStatus.dev => (DashboardColors.red, 'Development'),
       ProjectStatus.production => (DashboardColors.emerald, 'Production'),
       ProjectStatus.productionInternal => (
         DashboardColors.emerald,
@@ -416,16 +431,18 @@ class _ProjectStatusBadge extends StatelessWidget {
   }
 }
 
-class _ClientLinkChip extends StatelessWidget {
-  const _ClientLinkChip({
+class _ProjectExternalLinkChip extends StatelessWidget {
+  const _ProjectExternalLinkChip({
     required this.label,
     required this.url,
     required this.accent,
+    this.prefix,
   });
 
   final String label;
   final String url;
   final Color accent;
+  final String? prefix;
 
   @override
   Widget build(BuildContext context) {
@@ -436,7 +453,7 @@ class _ClientLinkChip extends StatelessWidget {
         child: InkWell(
           onTap: () => openExternalLink(
             context,
-            label: 'Client $label',
+            label: prefix == null ? label : '$prefix $label',
             clipboardValue: url,
             url: url,
           ),
@@ -455,7 +472,7 @@ class _ClientLinkChip extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Client: $label',
+                    prefix == null ? label : '$prefix: $label',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,

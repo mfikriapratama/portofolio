@@ -4,10 +4,7 @@ import '../data/portfolio_data.dart';
 import '../theme/dashboard_theme.dart';
 
 class QuickStatsGrid extends StatelessWidget {
-  const QuickStatsGrid({
-    super.key,
-    required this.stats,
-  });
+  const QuickStatsGrid({super.key, required this.stats});
 
   final List<QuickStat> stats;
 
@@ -19,8 +16,8 @@ class QuickStatsGrid extends StatelessWidget {
         final columns = width >= 1000
             ? 4
             : width >= 600
-                ? 2
-                : 1;
+            ? 2
+            : 1;
 
         const spacing = 16.0;
         final rows = <Widget>[];
@@ -63,10 +60,17 @@ class QuickStatsGrid extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
+class _StatCard extends StatefulWidget {
   const _StatCard({required this.stat});
 
   final QuickStat stat;
+
+  @override
+  State<_StatCard> createState() => _StatCardState();
+}
+
+class _StatCardState extends State<_StatCard> {
+  bool _hovered = false;
 
   IconData _iconFor(StatKind kind) {
     switch (kind) {
@@ -96,66 +100,75 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stat = widget.stat;
     final accent = _accentFor(stat.kind);
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: DashboardColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: DashboardColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: _hovered
+              ? DashboardColors.surfaceElevated
+              : DashboardColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: _hovered
+                ? accent.withValues(alpha: 0.65)
+                : DashboardColors.border,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(_iconFor(stat.kind), size: 18, color: accent),
                 ),
-                child: Icon(
-                  _iconFor(stat.kind),
-                  size: 18,
-                  color: accent,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  stat.label,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: DashboardColors.textSecondary,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    stat.label,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: DashboardColors.textSecondary,
+                    ),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              stat.value,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: DashboardColors.textPrimary,
+                letterSpacing: -0.3,
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            stat.value,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: DashboardColors.textPrimary,
-              letterSpacing: -0.3,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            stat.caption,
-            style: const TextStyle(
-              fontSize: 12.5,
-              height: 1.4,
-              color: DashboardColors.textMuted,
+            const SizedBox(height: 4),
+            Text(
+              stat.caption,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: DashboardColors.textMuted,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
